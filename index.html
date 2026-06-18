@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 灵魂旅行搭子 App Demo</title>
+  <style>
+    :root {
+      --ink: #17142d;
+      --muted: #716d82;
+      --soft: #9b95ad;
+      --line: rgba(91, 82, 138, .14);
+      --glass: rgba(255, 255, 255, .72);
+      --glass-strong: rgba(255, 255, 255, .9);
+      --purple: #6d5cf6;
+      --purple-deep: #29205f;
+      --purple-soft: #f0edff;
+      --pink: #d985c8;
+      --cyan: #72c8e8;
+      --green: #7bbca7;
+      --cream: #fffaf2;
+      --shadow: 0 22px 70px rgba(41, 32, 95, .16);
+      --shadow-soft: 0 12px 34px rgba(41, 32, 95, .09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(255, 247, 224, .95), transparent 30%),
+        radial-gradient(circle at 80% 0%, rgba(224, 220, 255, .95), transparent 32%),
+        linear-gradient(135deg, #fffaf2 0%, #f8f3ff 52%, #eff9fb 100%);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .stage {
+      min-height: 100vh;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: minmax(360px, 430px) minmax(0, 1fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .phone-shell {
+      width: min(430px, 100%);
+      aspect-ratio: 390 / 844;
+      border-radius: 42px;
+      padding: 12px;
+      background: linear-gradient(145deg, #fefefe, #ece8ff);
+      box-shadow: 0 30px 90px rgba(41, 32, 95, .22);
+      border: 1px solid rgba(255, 255, 255, .86);
+      justify-self: center;
+    }
+
+    .phone {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 32px;
+      background:
+        radial-gradient(circle at 30% 0%, rgba(255, 244, 224, .9), transparent 34%),
+        radial-gradient(circle at 86% 4%, rgba(219, 213, 255, .98), transparent 42%),
+        linear-gradient(180deg, #fffaf3 0%, #f8f4ff 52%, #f3fbfd 100%);
+    }
+
+    .status-bar {
+      height: 34px;
+      padding: 13px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #2a2447;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .status-dots {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .status-dots span {
+      width: 4px;
+      height: 10px;
+      border-radius: 999px;
+      background: #2a2447;
+      opacity: .78;
+    }
+
+    .app {
+      height: calc(100% - 34px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .app-bar {
+      padding: 12px 20px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .app-brand {
+      min-width: 0;
+    }
+
+    .app-brand span {
+      display: block;
+      color: var(--soft);
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .app-brand strong {
+      display: block;
+      font-size: 19px;
+      line-height: 1.2;
+    }
+
+    .round-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: var(--purple);
+      background: rgba(255, 255, 255, .78);
+      border: 1px solid rgba(255, 255, 255, .88);
+      box-shadow: var(--shadow-soft);
+      font-weight: 900;
+    }
+
+    .screen {
+      min-height: 0;
+      overflow: auto;
+      padding: 0 18px 14px;
+      scrollbar-width: none;
+    }
+
+    .screen::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hero-card {
+      position: relative;
+      aspect-ratio: 8 / 3;
+      border-radius: 24px;
+      overflow: hidden;
+      padding: 0;
+      color: #fff;
+      background: url("pc-banner-premium.png");
+      background-size: contain;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-color: #eaf1ff;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-card::after {
+      content: none;
+    }
+
+    .hero-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .2);
+      backdrop-filter: blur(12px);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .hero-card h1 {
+      margin: 22px 0 7px;
+      max-width: 230px;
+      font-size: 26px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .hero-card p {
+      margin: 0;
+      max-width: 250px;
+      color: rgba(255, 255, 255, .84);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .quick-card,
+    .card {
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, .82);
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .quick-card {
+      min-height: 76px;
+      padding: 12px;
+    }
+
+    .quick-card span {
+      display: block;
+      color: var(--soft);
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .quick-card strong {
+      display: block;
+      font-size: 15px;
+      line-height: 1.18;
+    }
+
+    .card {
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .section-title span {
+      color: var(--soft);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 40px;
+      border-radius: 14px;
+      border: 1px solid rgba(91, 82, 138, .13);
+      background: rgba(255, 255, 255, .78);
+      color: var(--ink);
+      padding: 10px 11px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(109, 92, 246, .5);
+      box-shadow: 0 0 0 4px rgba(109, 92, 246, .12);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid rgba(91, 82, 138, .12);
+      background: rgba(255, 255, 255, .72);
+      color: #403956;
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip:has(input:checked) {
+      background: var(--purple-soft);
+      border-color: rgba(109, 92, 246, .3);
+      color: var(--purple-deep);
+    }
+
+    .chip input {
+      width: 14px;
+      height: 14px;
+      min-height: 14px;
+      accent-color: var(--purple);
+    }
+
+    .primary-action {
+      width: 100%;
+      margin-top: 14px;
+      border-radius: 16px;
+      min-height: 46px;
+      color: #fff;
+      background: var(--purple);
+      font-weight: 900;
+      box-shadow: 0 14px 30px rgba(109, 92, 246, .24);
+    }
+
+    .persona {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+
+    .persona-mark,
+    .avatar {
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .persona-mark {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      background: var(--purple-deep);
+      font-size: 20px;
+    }
+
+    .persona h3,
+    .buddy h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .persona p,
+    .buddy p,
+    .route-step p,
+    .chat-text {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .buddy-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .buddy {
+      display: grid;
+      gap: 10px;
+      border-radius: 20px;
+      padding: 13px;
+      background: rgba(255, 255, 255, .72);
+      border: 1px solid rgba(91, 82, 138, .12);
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .buddy.active,
+    .buddy:hover {
+      transform: translateY(-1px);
+      border-color: rgba(109, 92, 246, .32);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .buddy-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .buddy-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+    }
+
+    .avatar.a {
+      background: linear-gradient(135deg, #7364fb, #c9bfff);
+    }
+
+    .avatar.b {
+      background: linear-gradient(135deg, #5fb8cf, #a8d8df);
+    }
+
+    .avatar.c {
+      background: linear-gradient(135deg, #d997c8, #f2ccb9);
+    }
+
+    .score {
+      padding: 7px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .8);
+      color: var(--purple);
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: inset 0 0 0 1px rgba(109, 92, 246, .15);
+      white-space: nowrap;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      border-radius: 999px;
+      padding: 5px 8px;
+      background: rgba(240, 237, 255, .86);
+      color: #554c74;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .route {
+      display: grid;
+      gap: 10px;
+    }
+
+    .route-step {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 10px;
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .68);
+      border: 1px solid rgba(91, 82, 138, .1);
+    }
+
+    .step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--purple-soft);
+      color: var(--purple);
+      font-weight: 900;
+      font-size: 12px;
+    }
+
+    .chat {
+      display: grid;
+      gap: 12px;
+    }
+
+    .bubble {
+      max-width: 88%;
+      border-radius: 20px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .bubble.ai {
+      background: rgba(255, 255, 255, .78);
+      border: 1px solid rgba(91, 82, 138, .12);
+      color: var(--muted);
+    }
+
+    .bubble.me {
+      justify-self: end;
+      background: var(--purple);
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(109, 92, 246, .2);
+    }
+
+    .copy-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .soft-btn {
+      flex: 1;
+      min-height: 42px;
+      border-radius: 14px;
+      color: var(--purple-deep);
+      background: rgba(255, 255, 255, .78);
+      border: 1px solid rgba(255, 255, 255, .9);
+      font-weight: 900;
+    }
+
+    .tabbar {
+      margin: 0 14px 12px;
+      padding: 8px;
+      border-radius: 24px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(255, 255, 255, .76);
+      border: 1px solid rgba(255, 255, 255, .88);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .tabbar button {
+      min-height: 50px;
+      border-radius: 18px;
+      background: transparent;
+      color: var(--soft);
+      font-size: 11px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      gap: 3px;
+    }
+
+    .tabbar button span {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .tabbar button.active {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .desk-panel {
+      align-self: stretch;
+      display: grid;
+      align-content: center;
+      gap: 18px;
+      padding-right: 10px;
+    }
+
+    .desk-panel h2 {
+      margin: 0;
+      max-width: 720px;
+      font-size: 42px;
+      line-height: 1.12;
+    }
+
+    .desk-panel p {
+      margin: 0;
+      max-width: 680px;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 16px;
+    }
+
+    .desk-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 780px;
+    }
+
+    .desk-card {
+      min-height: 138px;
+      padding: 18px;
+      border-radius: 24px;
+      background: var(--glass);
+      border: 1px solid rgba(255, 255, 255, .82);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .desk-card span {
+      display: block;
+      color: var(--soft);
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .desk-card strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1.22;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--purple-deep);
+      color: #fff;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 1020px) {
+      .stage {
+        grid-template-columns: 1fr;
+      }
+
+      .desk-panel {
+        order: -1;
+      }
+
+      .desk-card-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .desk-panel h2 {
+        font-size: 32px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .stage {
+        padding: 0;
+      }
+
+      .phone-shell {
+        width: 100%;
+        min-height: 100vh;
+        aspect-ratio: auto;
+        border-radius: 0;
+        padding: 0;
+      }
+
+      .phone {
+        border-radius: 0;
+      }
+
+      .desk-panel {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="phone-shell">
+      <div class="phone">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-dots"><span></span><span></span><span></span></div>
+        </div>
+        <div class="app">
+          <header class="app-bar">
+            <div class="app-brand">
+              <span>Soul APP × 元创营</span>
+              <strong id="screenTitle">AI 灵魂旅行搭子</strong>
+            </div>
+            <button class="round-btn" type="button" id="refreshBtn">AI</button>
+          </header>
+
+          <main class="screen">
+            <section data-screen="home">
+              <div class="hero-card" aria-label="AI 灵魂旅行搭子视觉 banner"></div>
+              <div class="quick-row">
+                <div class="quick-card"><span>默认城市</span><strong id="cityMetric">杭州</strong></div>
+                <div class="quick-card"><span>路线模式</span><strong>半日</strong></div>
+                <div class="quick-card"><span>匹配维度</span><strong>5项</strong></div>
+              </div>
+              <div class="card">
+                <div class="section-title">
+                  <h2>旅行偏好</h2>
+                  <span>Step 01</span>
+                </div>
+                <div class="field-grid">
+                  <label>目的地
+                    <input id="destination" value="杭州">
+                  </label>
+                  <label>预算
+                    <input id="budget" type="number" value="1200">
+                  </label>
+                  <label>旅行节奏
+                    <select id="pace">
+                      <option>松弛慢游</option>
+                      <option>高能打卡</option>
+                      <option>随缘探索</option>
+                    </select>
+                  </label>
+                  <label>社交边界
+                    <select id="social">
+                      <option>轻松聊天</option>
+                      <option>安静陪伴</option>
+                      <option>小队热闹</option>
+                      <option>只拼半天</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+              <div class="card">
+                <div class="section-title">
+                  <h2>兴趣标签</h2>
+                  <span id="tagCount">3 已选</span>
+                </div>
+                <div class="chips" id="chips"></div>
+                <button class="primary-action" id="matchFromHome" type="button">生成搭子匹配</button>
+              </div>
+            </section>
+
+            <section data-screen="match" hidden>
+              <div class="card">
+                <div class="section-title">
+                  <h2>旅行人格</h2>
+                  <span>AI 识别</span>
+                </div>
+                <div class="persona">
+                  <div class="persona-mark" id="personaIcon">松</div>
+                  <div>
+                    <h3 id="personaName">松弛感探索者</h3>
+                    <p id="personaDesc">适合从公共空间、半日路线和低压力聊天开始建立连接。</p>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="section-title">
+                  <h2>推荐搭子</h2>
+                  <span>按匹配度排序</span>
+                </div>
+                <div class="buddy-list" id="buddyList"></div>
+              </div>
+            </section>
+
+            <section data-screen="plan" hidden>
+              <div class="card">
+                <div class="section-title">
+                  <h2>双人共创路线</h2>
+                  <span id="routeStrategy">傍晚 City Walk</span>
+                </div>
+                <div class="route" id="route"></div>
+              </div>
+              <div class="card">
+                <div class="section-title">
+                  <h2>运营洞察</h2>
+                  <span>增长入口</span>
+                </div>
+                <div class="quick-row">
+                  <div class="quick-card"><span>热门标签</span><strong id="opsTag">City Walk</strong></div>
+                  <div class="quick-card"><span>转化入口</span><strong id="opsBiz">咖啡</strong></div>
+                  <div class="quick-card"><span>推荐策略</span><strong id="opsStrategy">半日搭子</strong></div>
+                </div>
+              </div>
+            </section>
+
+            <section data-screen="chat" hidden>
+              <div class="card">
+                <div class="section-title">
+                  <h2>AI 破冰助手</h2>
+                  <span>可直接发送</span>
+                </div>
+                <div class="chat">
+                  <div class="bubble ai">我会根据你们共同的目的地、兴趣标签和社交边界，生成一句自然、不冒犯的开场白。</div>
+                  <div class="bubble me" id="icebreaker">我看到我们都想去杭州，而且都对 City Walk 和美食探店感兴趣。要不要一起拼一段湖滨附近的路线？</div>
+                </div>
+                <div class="copy-row">
+                  <button class="soft-btn" id="copyBtn" type="button">复制话术</button>
+                  <button class="soft-btn" id="regenBtn" type="button">重新生成</button>
+                </div>
+              </div>
+            </section>
+          </main>
+
+          <nav class="tabbar">
+            <button class="active" type="button" data-tab="home"><span>⌂</span>首页</button>
+            <button type="button" data-tab="match"><span>◇</span>匹配</button>
+            <button type="button" data-tab="plan"><span>◎</span>路线</button>
+            <button type="button" data-tab="chat"><span>✦</span>破冰</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <aside class="desk-panel">
+      <h2>更像真实 App 的 AI 旅行搭子体验</h2>
+      <p>这版 Demo 按移动端产品界面重构：用户先输入旅行偏好，再进入搭子匹配、共创路线和破冰聊天。视觉上沿用 Banner 的高级奶油白、淡紫科技感和玻璃卡片语言。</p>
+      <div class="desk-card-grid">
+        <div class="desk-card"><span>App Flow</span><strong>偏好输入 → 匹配 → 路线 → 聊天</strong></div>
+        <div class="desk-card"><span>Core AI</span><strong>旅行人格与匹配分计算</strong></div>
+        <div class="desk-card"><span>Business</span><strong>社交破冰连接本地生活转化</strong></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast">已更新</div>
+
+  <script>
+    const tabs = ["home", "match", "plan", "chat"];
+    const titles = {
+      home: "AI 灵魂旅行搭子",
+      match: "搭子匹配",
+      plan: "共创路线",
+      chat: "破冰聊天"
+    };
+
+    const interestOptions = ["City Walk", "小众拍照", "美食探店", "文化建筑", "自然松弛", "夜游微醺", "省钱路线", "咖啡聊天"];
+    const selectedInterests = new Set(["City Walk", "美食探店", "咖啡聊天"]);
+    let rankedBuddies = [];
+    let selectedBuddyId = "";
+    let lastIcebreaker = "";
+
+    const buddies = [
+      {
+        id: "mika",
+        name: "Mika",
+        avatar: "M",
+        avatarClass: "a",
+        persona: "城市灵感捕手",
+        pace: "松弛慢游",
+        budget: 1100,
+        social: "轻松聊天",
+        interests: ["City Walk", "小众拍照", "咖啡聊天", "文化建筑"],
+        places: ["湖滨咖啡", "南山路", "西湖日落"],
+        route: ["湖滨咖啡碰头", "南山路 City Walk", "西湖日落拍照", "湖滨轻食收尾"],
+        biz: "咖啡/餐饮",
+        strategy: "傍晚 City Walk"
+      },
+      {
+        id: "noah",
+        name: "Noah",
+        avatar: "N",
+        avatarClass: "b",
+        persona: "自然松弛玩家",
+        pace: "随缘探索",
+        budget: 900,
+        social: "安静陪伴",
+        interests: ["自然松弛", "省钱路线", "文化建筑", "City Walk"],
+        places: ["灵隐寺", "龙井村", "西溪湿地"],
+        route: ["灵隐寺慢逛", "龙井村茶园散步", "西溪湿地放空", "公共交通返回"],
+        biz: "门票/交通",
+        strategy: "低预算慢游"
+      },
+      {
+        id: "echo",
+        name: "Echo",
+        avatar: "E",
+        avatarClass: "c",
+        persona: "夜游路线策划者",
+        pace: "高能打卡",
+        budget: 1500,
+        social: "小队热闹",
+        interests: ["美食探店", "夜游微醺", "小众拍照", "City Walk"],
+        places: ["湖滨银泰", "河坊街", "武林夜市"],
+        route: ["湖滨银泰集合", "小众街区拍照", "河坊街夜游", "武林夜市宵夜"],
+        biz: "餐饮/活动",
+        strategy: "夜游小队"
+      }
+    ];
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1400);
+    }
+
+    function switchTab(tab) {
+      tabs.forEach((name) => {
+        document.querySelector(`[data-screen="${name}"]`).hidden = name !== tab;
+        document.querySelector(`[data-tab="${name}"]`).classList.toggle("active", name === tab);
+      });
+      document.getElementById("screenTitle").textContent = titles[tab];
+      if (tab !== "home" && rankedBuddies.length === 0) renderMatches();
+    }
+
+    function renderChips() {
+      const chips = document.getElementById("chips");
+      chips.innerHTML = interestOptions.map((item) => `
+        <label class="chip">
+          <input type="checkbox" value="${item}" ${selectedInterests.has(item) ? "checked" : ""}>
+          ${item}
+        </label>
+      `).join("");
+
+      chips.querySelectorAll("input").forEach((input) => {
+        input.addEventListener("change", (event) => {
+          if (event.target.checked) selectedInterests.add(event.target.value);
+          else selectedInterests.delete(event.target.value);
+          document.getElementById("tagCount").textContent = `${selectedInterests.size} 已选`;
+        });
+      });
+      document.getElementById("tagCount").textContent = `${selectedInterests.size} 已选`;
+    }
+
+    function persona() {
+      const pace = document.getElementById("pace").value;
+      const social = document.getElementById("social").value;
+      if (selectedInterests.has("美食探店")) return ["食光路线收藏家", "食", "会把餐厅、街区和聊天氛围一起纳入路线，适合用饭点自然破冰。"];
+      if (pace === "高能打卡") return ["高能打卡玩家", "燃", "喜欢高密度路线和即时分享，适合小队热闹型旅行。"];
+      if (social === "安静陪伴") return ["安静同频旅人", "静", "更重视边界感和陪伴感，适合公共空间、半日路线和慢节奏探索。"];
+      return ["松弛感探索者", "松", "适合从公共空间、半日路线和低压力聊天开始建立连接。"];
+    }
+
+    function calcScore(buddy) {
+      const overlap = buddy.interests.filter((item) => selectedInterests.has(item)).length;
+      const pace = document.getElementById("pace").value;
+      const social = document.getElementById("social").value;
+      const budget = Number(document.getElementById("budget").value || 0);
+      let score = 58 + overlap * 9;
+      if (buddy.pace === pace) score += 10;
+      if (buddy.social === social) score += 7;
+      if (Math.abs(buddy.budget - budget) <= 300) score += 8;
+      return Math.min(score, 98);
+    }
+
+    function renderMatches() {
+      const [name, icon, desc] = persona();
+      document.getElementById("personaName").textContent = name;
+      document.getElementById("personaIcon").textContent = icon;
+      document.getElementById("personaDesc").textContent = desc;
+      document.getElementById("cityMetric").textContent = document.getElementById("destination").value || "杭州";
+
+      rankedBuddies = buddies
+        .map((buddy) => ({ ...buddy, score: calcScore(buddy) }))
+        .sort((a, b) => b.score - a.score);
+
+      const list = document.getElementById("buddyList");
+      list.innerHTML = rankedBuddies.map((buddy, index) => {
+        const common = buddy.interests.filter((item) => selectedInterests.has(item));
+        return `
+          <article class="buddy ${index === 0 ? "active" : ""}" data-id="${buddy.id}">
+            <div class="buddy-top">
+              <div class="buddy-profile">
+                <div class="avatar ${buddy.avatarClass}">${buddy.avatar}</div>
+                <div>
+                  <h3>${buddy.name} · ${buddy.persona}</h3>
+                  <p>${buddy.pace} / ${buddy.social} / ¥${buddy.budget}</p>
+                </div>
+              </div>
+              <div class="score">${buddy.score}%</div>
+            </div>
+            <div class="tags">
+              ${buddy.interests.slice(0, 4).map((tag) => `<span class="tag">${tag}</span>`).join("")}
+            </div>
+            <p>共同点：${common.join("、") || "目的地相同"}。建议从 ${buddy.places[0]} 开始，降低首次沟通压力。</p>
+          </article>
+        `;
+      }).join("");
+
+      list.querySelectorAll(".buddy").forEach((card) => {
+        card.addEventListener("click", () => {
+          list.querySelectorAll(".buddy").forEach((item) => item.classList.remove("active"));
+          card.classList.add("active");
+          selectBuddy(card.dataset.id);
+        });
+      });
+
+      selectBuddy(rankedBuddies[0].id);
+      showToast("匹配已更新");
+    }
+
+    function selectBuddy(id) {
+      const buddy = rankedBuddies.find((item) => item.id === id) || rankedBuddies[0];
+      selectedBuddyId = buddy.id;
+      const destination = document.getElementById("destination").value || "杭州";
+      const common = buddy.interests.filter((item) => selectedInterests.has(item));
+      lastIcebreaker = `我看到我们都想去${destination}，而且都对${common.slice(0, 2).join("和") || "这条路线"}感兴趣。你偏${buddy.pace}，我也想先从轻松一点的路线开始，要不要一起拼一段${buddy.places[0]}附近的行程？`;
+      document.getElementById("icebreaker").textContent = lastIcebreaker;
+      document.getElementById("route").innerHTML = buddy.route.map((step, index) => `
+        <div class="route-step">
+          <div class="step-dot">${index + 1}</div>
+          <div>
+            <strong>${step}</strong>
+            <p>${index === 0 ? "公共场所碰头，适合第一次低压力见面。" : index === buddy.route.length - 1 ? "以餐饮或交通点收尾，方便自然结束或继续聊天。" : "共同兴趣点，适合边走边聊。"}</p>
+          </div>
+        </div>
+      `).join("");
+      document.getElementById("opsTag").textContent = common[0] || buddy.interests[0];
+      document.getElementById("opsBiz").textContent = buddy.biz;
+      document.getElementById("opsStrategy").textContent = buddy.strategy;
+      document.getElementById("routeStrategy").textContent = buddy.strategy;
+    }
+
+    async function copyIcebreaker() {
+      if (!lastIcebreaker) renderMatches();
+      try {
+        await navigator.clipboard.writeText(lastIcebreaker);
+        showToast("破冰话术已复制");
+      } catch {
+        showToast("复制受限，可手动选中文案");
+      }
+    }
+
+    document.querySelectorAll("[data-tab]").forEach((button) => {
+      button.addEventListener("click", () => switchTab(button.dataset.tab));
+    });
+
+    document.getElementById("matchFromHome").addEventListener("click", () => {
+      renderMatches();
+      switchTab("match");
+    });
+    document.getElementById("copyBtn").addEventListener("click", copyIcebreaker);
+    document.getElementById("regenBtn").addEventListener("click", () => {
+      renderMatches();
+      switchTab("chat");
+    });
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      renderMatches();
+      showToast("AI 已重新计算");
+    });
+
+    renderChips();
+    renderMatches();
+  </script>
+</body>
+</html>
